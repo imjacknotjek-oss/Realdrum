@@ -11,7 +11,7 @@ public class MainActivity extends Activity {
  SoundPool pool; int[] sounds=new int[6]; int[] colors={0xffd85b46,0xffe0a13b,0xff558cb9,0xff8b71bb,0xff42a59a,0xffbb7654};
  String[] names={"KICK","SNARE","HI-HAT","TOM","CRASH","RIDE"};
  LinearLayout root; TextView status; Handler handler=new Handler(Looper.getMainLooper()); int step=0; boolean playing=false; int tempo=100; String[] songs={"Carol of the Bells","Dear Diary","Yellow - Coldplay","The Scientist","Fix You","Perfect","Photograph","Someone Like You","Let It Be","Imagine","A Thousand Years","Until I Found You","Counting Stars","Perfect Symphony"};
- int[][] patterns={{0,2,1,2,0,2,1,2},{0,2,2,1,0,2,1,2},{0,2,1,2,0,2,1,2},{0,2,2,1,0,2,1,2},{0,2,1,2,0,2,1,2},{0,2,1,2,0,2,1,2},{0,2,1,2,0,2,1,2},{0,2,1,2,0,2,1,2},{0,2,1,2,0,2,1,2},{0,2,1,2,0,2,1,2},{0,2,1,2,0,2,1,2},{0,2,1,2,0,2,1,2},{0,2,1,2,0,2,1,2},{0,2,1,2,0,2,1,2}};
+ int[][] patterns={{0,2,1,2,0,2,1,2},{0,2,2,1,0,2,1,2},{0,2,1,2,0,2,1,2},{0,2,1,2,0,0,1,2},{0,2,1,2,0,2,1,4},{0,2,2,1,0,2,1,2},{0,5,1,5,0,5,1,5},{0,2,1,2,0,3,1,2}};
  public void onCreate(Bundle b){super.onCreate(b); pool=new SoundPool.Builder().setMaxStreams(12).setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()).build();
  for(int i=0;i<6;i++) sounds[i]=make(i);
  root=new LinearLayout(this); root.setOrientation(1); root.setPadding(18,18,18,18); root.setBackgroundColor(0xff171b26); setContentView(root);
@@ -24,7 +24,7 @@ public class MainActivity extends Activity {
  TextView label(String s,int size){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(-1);t.setGravity(17);return t;}
  void hit(int i){pool.play(sounds[i],1,1,1,0,1);}
  int pattern=0;
- void start(int p){stop();pattern=p;playing=true;step=0;status.setText("Pola latihan dasar (bukan rekaman lagu)");handler.post(tick);}
+ void start(int p){stop();pattern=p;tempo=new int[]{120,90,120,80,105,95,135,100}[p];playing=true;step=0;status.setText("Pola latihan dasar (bukan rekaman lagu)");handler.post(tick);}
  Runnable tick=new Runnable(){public void run(){if(!playing)return;hit(patterns[pattern][step%8]);status.setText("Ketukan "+(step%8+1)+"/8");step++;handler.postDelayed(this,30000/tempo);}};
  void stop(){playing=false;handler.removeCallbacks(tick);if(status!=null)status.setText("Ketuk pad untuk bermain");}
  protected void onPause(){super.onPause();stop();}
