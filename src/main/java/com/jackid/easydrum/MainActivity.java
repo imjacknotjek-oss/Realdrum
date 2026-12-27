@@ -24,26 +24,13 @@ public class MainActivity extends Activity {
  TextView label(String s,int size){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(-1);t.setGravity(17);return t;}
  void hit(int i){pool.play(sounds[i],1,1,1,0,1);}
  int pattern=0;
- void start(int p){stop();pattern=p;tempo=new int[]{120,90,120,80,105,95,135,100}[p];playing=true;step=0;status.setText("Pola latihan dasar (bukan rekaman lagu)");handler.post(tick);}
+ void start(int p){stop();pattern=p;tempo=new int[]{120,90,120,80,105,95,135,100,110,90,100,110,120,90}[p];playing=true;step=0;status.setText("Pola latihan dasar (bukan rekaman lagu)");handler.post(tick);}
  Runnable tick=new Runnable(){public void run(){if(!playing)return;hit(patterns[pattern % patterns.length][step%8]);status.setText("Ketukan "+(step%8+1)+"/8");step++;handler.postDelayed(this,30000/tempo);}};
  void stop(){playing=false;handler.removeCallbacks(tick);if(status!=null)status.setText("Ketuk pad untuk bermain");}
  protected void onPause(){super.onPause();stop();}
  protected void onDestroy(){pool.release();super.onDestroy();}
  String make(int type){int rate=22050,n=rate/2; java.io.File f=new java.io.File(getCacheDir(),"drum"+type+".wav");try{java.io.DataOutputStream o=new java.io.DataOutputStream(new java.io.FileOutputStream(f));int len=n*2; o.writeBytes("RIFF");le(o,36+len,4);o.writeBytes("WAVEfmt ");le(o,16,4);le(o,1,2);le(o,1,2);le(o,rate,4);le(o,rate*2,4);le(o,2,2);le(o,16,2);o.writeBytes("data");le(o,len,4);Random rng=new Random(type+9);double phase=0;for(int j=0;j<n;j++){double t=(double)j/rate;double noise=rng.nextDouble()*2-1;double s; if(type==0){phase+=2*Math.PI*(48+110*Math.exp(-t*35))/rate;s=Math.sin(phase)*Math.exp(-t*10);}else if(type==1){s=(.75*noise+.25*Math.sin(2*Math.PI*180*t))*Math.exp(-t*15);}else if(type==3){s=Math.sin(2*Math.PI*135*t+2*Math.sin(2*Math.PI*65*t))*Math.exp(-t*9);}else {double decay=type==2?30:type==4?6:12;s=(.65*noise+.2*Math.sin(2*Math.PI*3300*t)+.15*Math.sin(2*Math.PI*4870*t))*Math.exp(-t*decay);}s*=Math.min(1,j/35.0);le(o,(int)(Math.max(-1,Math.min(1,s))*26000),2);}o.close();return f.getAbsolutePath();}catch(Exception e){return "";}}
  void le(java.io.DataOutputStream o,int v,int bytes)throws java.io.IOException{for(int i=0;i<bytes;i++)o.writeByte(v>>(8*i));}
-} String[] songs={"Carol of the Bells","Dear Diary","Yellow - Coldplay","Fix You - Coldplay","The Scientist - Coldplay","Perfect - Ed Sheeran","Someone Like You - Adele","Photograph - Ed Sheeran"};
- Spinner songs=new Spinner(this); ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,songs);songs.setAdapter(adapter);root.addView(songs);
- Button play=new Button(this);play.setText("Mulai pola latihan");root.addView(play);play.setOnClickListener(v->start(songs.getSelectedItemPosition()));
- LinearLayout controls=new LinearLayout(this);root.addView(controls);Button stop=new Button(this);stop.setText("Stop");controls.addView(stop);stop.setOnClickListener(v->stop());TextView bpm=label("100 BPM",16);controls.addView(bpm);Button minus=new Button(this);minus.setText("−");controls.addView(minus);Button plus=new Button(this);plus.setText("+");controls.addView(plus);minus.setOnClickListener(v->{tempo=Math.max(50,tempo-10);bpm.setText(tempo+" BPM");});plus.setOnClickListener(v->{tempo=Math.min(200,tempo+10);bpm.setText(tempo+" BPM");});
- }
- TextView label(String s,int size){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(-1);t.setGravity(17);return t;}
- void hit(int i){pool.play(sounds[i],1,1,1,0,1);}
- int pattern=0;
- void start(int p){stop();pattern=p;playing=true;step=0;status.setText("Pola latihan sederhana");handler.post(tick);}
- Runnable tick=new Runnable(){public void run(){if(!playing)return;hit(patterns[pattern][step%8]);status.setText("Ketukan "+(step%8+1)+"/8");step++;handler.postDelayed(this,30000/tempo);}};
- void stop(){playing=false;handler.removeCallbacks(tick);if(status!=null)status.setText("Ketuk pad untuk bermain");}
- protected void onPause(){super.onPause();stop();}
- protected void onDestroy(){pool.release();super.onDestroy();}
  String make(int type){int rate=22050,n=rate/2; java.io.File f=new java.io.File(getCacheDir(),"drum"+type+".wav");try{java.io.DataOutputStream o=new java.io.DataOutputStream(new java.io.FileOutputStream(f));int len=n*2; o.writeBytes("RIFF");le(o,36+len,4);o.writeBytes("WAVEfmt ");le(o,16,4);le(o,1,2);le(o,1,2);le(o,rate,4);le(o,rate*2,4);le(o,2,2);le(o,16,2);o.writeBytes("data");le(o,len,4);Random rng=new Random(type+9);double phase=0;for(int j=0;j<n;j++){double t=(double)j/rate;double noise=rng.nextDouble()*2-1;double s; if(type==0){phase+=2*Math.PI*(48+110*Math.exp(-t*35))/rate;s=Math.sin(phase)*Math.exp(-t*10);}else if(type==1){s=(.75*noise+.25*Math.sin(2*Math.PI*180*t))*Math.exp(-t*15);}else if(type==3){s=Math.sin(2*Math.PI*135*t+2*Math.sin(2*Math.PI*65*t))*Math.exp(-t*9);}else {double decay=type==2?30:type==4?6:12;s=(.65*noise+.2*Math.sin(2*Math.PI*3300*t)+.15*Math.sin(2*Math.PI*4870*t))*Math.exp(-t*decay);}s*=Math.min(1,j/35.0);le(o,(int)(Math.max(-1,Math.min(1,s))*26000),2);}o.close();return f.getAbsolutePath();}catch(Exception e){return "";}}
  void le(java.io.DataOutputStream o,int v,int bytes)throws java.io.IOException{for(int i=0;i<bytes;i++)o.writeByte(v>>(8*i));}
 }
