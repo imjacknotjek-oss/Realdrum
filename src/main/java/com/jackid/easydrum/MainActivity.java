@@ -25,7 +25,7 @@ public class MainActivity extends Activity {
  void hit(int i){pool.play(sounds[i],1,1,1,0,1);}
  int pattern=0;
  void start(int p){stop();pattern=p;tempo=new int[]{120,90,120,80,105,95,135,100}[p];playing=true;step=0;status.setText("Pola latihan dasar (bukan rekaman lagu)");handler.post(tick);}
- Runnable tick=new Runnable(){public void run(){if(!playing)return;hit(patterns[pattern][step%8]);status.setText("Ketukan "+(step%8+1)+"/8");step++;handler.postDelayed(this,30000/tempo);}};
+ Runnable tick=new Runnable(){public void run(){if(!playing)return;hit(patterns[pattern % patterns.length][step%8]);status.setText("Ketukan "+(step%8+1)+"/8");step++;handler.postDelayed(this,30000/tempo);}};
  void stop(){playing=false;handler.removeCallbacks(tick);if(status!=null)status.setText("Ketuk pad untuk bermain");}
  protected void onPause(){super.onPause();stop();}
  protected void onDestroy(){pool.release();super.onDestroy();}
