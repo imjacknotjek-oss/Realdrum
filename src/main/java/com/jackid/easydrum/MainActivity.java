@@ -10,15 +10,15 @@ import java.util.Random;
 public class MainActivity extends Activity {
  SoundPool pool; int[] sounds=new int[6]; int[] colors={0xffd85b46,0xffe0a13b,0xff558cb9,0xff8b71bb,0xff42a59a,0xffbb7654};
  String[] names={"KICK","SNARE","HI-HAT","TOM","CRASH","RIDE"};
- LinearLayout root; TextView status; Handler handler=new Handler(Looper.getMainLooper()); int step=0; boolean playing=false; int tempo=100; int[][] patterns={{0,2,1,2,0,2,1,2},{0,2,2,1,0,2,1,2}};
+ LinearLayout root; TextView status; Handler handler=new Handler(Looper.getMainLooper()); int step=0; boolean playing=false; int tempo=100; String[] songs={"Carol of the Bells","Dear Diary","Yellow - Coldplay","The Scientist","Fix You","Perfect","Photograph","Someone Like You","Let It Be","Imagine","A Thousand Years","Until I Found You","Counting Stars","Perfect Symphony"};
+ int[][] patterns={{0,2,1,2,0,2,1,2},{0,2,2,1,0,2,1,2},{0,2,1,2,0,2,1,2},{0,2,2,1,0,2,1,2},{0,2,1,2,0,2,1,2},{0,2,1,2,0,2,1,2},{0,2,1,2,0,2,1,2},{0,2,1,2,0,2,1,2},{0,2,1,2,0,2,1,2},{0,2,1,2,0,2,1,2},{0,2,1,2,0,2,1,2},{0,2,1,2,0,2,1,2},{0,2,1,2,0,2,1,2},{0,2,1,2,0,2,1,2}};
  public void onCreate(Bundle b){super.onCreate(b); pool=new SoundPool.Builder().setMaxStreams(12).setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build()).build();
- for(int i=0;i<6;i++) sounds[i]=pool.load(make(i),1);
+ for(int i=0;i<6;i++) sounds[i]=make(i);
  root=new LinearLayout(this); root.setOrientation(1); root.setPadding(18,18,18,18); root.setBackgroundColor(0xff171b26); setContentView(root);
  TextView title=label("EASY DRUM",30); root.addView(title);
  status=label("Ketuk pad untuk bermain",16); root.addView(status);
  for(int r=0;r<3;r++){LinearLayout row=new LinearLayout(this); root.addView(row,new LinearLayout.LayoutParams(-1,0,1)); for(int c=0;c<2;c++){final int i=r*2+c; TextView pad=label(names[i],22); GradientDrawable bg=new GradientDrawable(); bg.setColor(colors[i]); bg.setCornerRadius(18); pad.setBackground(bg); pad.setOnTouchListener((v,e)->{if(e.getActionMasked()==MotionEvent.ACTION_DOWN){hit(i);v.setAlpha(.65f);return true;} if(e.getActionMasked()==MotionEvent.ACTION_UP||e.getActionMasked()==MotionEvent.ACTION_CANCEL){v.setAlpha(1f);return true;}return true;}); LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-1,1);p.setMargins(6,6,6,6);row.addView(pad,p);}}
- Button a=new Button(this);a.setText("Latihan Carol of the Bells");root.addView(a);a.setOnClickListener(v->start(0));
- Button d=new Button(this);d.setText("Latihan Dear Diary");root.addView(d);d.setOnClickListener(v->start(1));
+ Button choose=new Button(this);choose.setText("Pilih lagu latihan");root.addView(choose);choose.setOnClickListener(v->new AlertDialog.Builder(this).setTitle("Pilih pola latihan (bukan rekaman lagu)").setItems(songs,(dialog,i)->{start(i);status.setText("Latihan: "+songs[i]);}).setNegativeButton("Tutup",null).show());
  LinearLayout controls=new LinearLayout(this);root.addView(controls);Button stop=new Button(this);stop.setText("Stop");controls.addView(stop);stop.setOnClickListener(v->stop());TextView bpm=label("100 BPM",16);controls.addView(bpm);Button minus=new Button(this);minus.setText("−");controls.addView(minus);Button plus=new Button(this);plus.setText("+");controls.addView(plus);minus.setOnClickListener(v->{tempo=Math.max(50,tempo-10);bpm.setText(tempo+" BPM");});plus.setOnClickListener(v->{tempo=Math.min(200,tempo+10);bpm.setText(tempo+" BPM");});
  }
  TextView label(String s,int size){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(-1);t.setGravity(17);return t;}
